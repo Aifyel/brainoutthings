@@ -49,26 +49,23 @@ echo Using: %JAVAC%
 cd /d "%~dp0"
 if not exist out mkdir out
 echo Compiling...
-"%JAVAC%" --add-modules jdk.attach -encoding UTF-8 -d out src\brainout\esp\*.java
+"%JAVAC%" -encoding UTF-8 -d out src\brainout\esp\*.java
 if errorlevel 1 goto :fail
 
 echo Packaging...
 (
 echo Premain-Class: brainout.esp.Agent
 echo Agent-Class: brainout.esp.Agent
-echo Main-Class: brainout.esp.QuickRun
 echo Can-Redefine-Classes: true
 echo Can-Retransform-Classes: true
 ) > out\manifest.txt
 "%JAR%" cfm brainout-esp.jar out\manifest.txt -C out .
 echo Done: brainout-esp.jar
 echo.
-echo You can now run Run.vbs (or Run.bat).
-pause
+echo The installer will copy it into the game folder.
+echo Start the game with Play.esp.bat, not with the friend's Play.bat.
 goto :eof
 :fail
 echo.
 echo BUILD FAILED.
 echo JDK command output is above.
-echo.
-pause

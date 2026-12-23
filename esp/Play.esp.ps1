@@ -7,6 +7,8 @@
 #   Play.esp.ps1                 Launch with the saved address (server-address.txt)
 #   Play.esp.ps1 -ServerHost 1.2.3.4   Launch with a server address (no file needed)
 #   Play.esp.ps1 -EspDir "C:\Games\brainout-esp"
+#                               Use an ESP project (jar + config) placed elsewhere,
+#                               e.g. in Desktop\brainoutthings\main
 #
 # The game MUST be launched via this script (not via the friend's Play.bat) -
 # that is the only way to get the ESP in the game JVM.
@@ -26,7 +28,7 @@ $candidates = @()
 if ($EspDir) { $candidates += (Join-Path $EspDir 'brainout-esp.jar') }
 $candidates += (Join-Path $gameDir 'brainout-esp.jar')
 $parentGames = Split-Path $gameDir -Parent
-if ($parentGames) { $candidates += (Join-Path $parentGames 'brainout-esp' 'brainout-esp.jar') }
+if ($parentGames) { $candidates += (Join-Path $parentGames 'brainout-esp\brainout-esp.jar') }
 
 foreach ($c in $candidates) {
     if ($c -and (Test-Path -LiteralPath $c)) { $jarPath = $c; $EspDir = Split-Path $c -Parent; break }
