@@ -104,63 +104,53 @@ bash build.sh
 
 ## ⚠️ jlinked-runtime игры (важно)
 
-Ваш `Play.bat` запускает игру через `runtime\bin\javaw.exe` — оттуда берётся
-**jlinked-runtime**, собираемый в репо сервера (`tools/build-runtime.ps1`). В нём
-**нет модуля `java.instrument`**, поэтому:
+Ваш `Play.bat` запускает игру через `runtime\bin\javaw.exe` — **jlinked-runtime**,
+собираемый в репо сервера (`tools/build-runtime.ps1`). В нём **нет модуля
+`java.instrument`**, поэтому:
 
 - `Run.vbs` / `Run.bat` / `QuickRun` падает с `Failed to load agent library:
-  Module java.instrument not found` (`jdk.attach` не может загрузить агент), и;
-- `-javaagent` тоже падает с тем же модулем, т.к. модуль отсутствует в runtime.
+  Module java.instrument not found` — `jdk.attach` не может загрузить агент;
+- `-javaagent` в строке `runtime\bin\javaw.exe` тоже падает, потому что модуль
+  отсутствует в runtime.
 
-**Решение — пересобрать runtime с `java.instrument`.** Откройте
-`tools/build-runtime.ps1` (в репо сервера) и добавьте `java.instrument` в список
-`$modules`:
+### Решение без изменения файлов игры: Play.esp.bat
 
-```powershell
-$modules = 'java.base,java.desktop,java.logging,java.naming,java.prefs,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.httpserver,jdk.zipfs,java.instrument'
-```
+Не пересобирайте runtime и не редактируйте лаунчер-файлы игры. Используйте
+наш launcher — `Play.esp.bat` + `Play.esp.ps1` (в этой папке):
 
-Затем пересоберите:
+1. Перенесите `Play.esp.bat` и `Play.esp.ps1` в папку с игрой (рядом с `Play.bat`).
+2. Один раз запустите обычным `Play.bat` — он обновит клиент и сохранит сервер
+   в `server-address.txt`.
+3. Затем запускайте игру через `Play.esp.bat`.
 
-```powershell
-powershell -File tools\build-runtime.ps1 -Jdk "C:\Program Files\Eclipse Adoptium\jdk-27"
-```
+Скрипт делает ровно то же, что делает лаунчер друга (обновление компонентов,
+чтение `account.txt` + `server-address.txt`, запуск `brainout-desktop.jar`),
+но играется через **полный JDK javaw** + `-javaagent` — ESP загружается при
+старте игры. Runtime, `bootstrap/Launcher.class`, `client/` — **никаких изменений**.
 
-(укажите свой полный JDK 9+; `runtime/` пересоздаётся заново). После этого
-`Run.vbs` и/или `-javaagent` начнут работать — модуль появится в runtime.
+Нужно, чтобы рядом с `Play.esp.bat` лежала `brainout-esp.jar` (копируйте jar
+рядом с Play.bat) или задайте `BRAINOUT_ESP_DIR`. Если у вас уже есть полный
+JDK в PATH — он сам его найдёт. Если игры-файлов нет (папка нестандартная)
+— либо запустите `Play.esp.ps1 -ServerHost <адрес>`, либо передайте
+`-EspDir "<путь к brainout-esp>"` в сценарий.
 
-**Альтернатива без пересборки runtime** — запускать игру через javaw из ПОЛНОГО
-JDK (а не `runtime\bin\javaw.exe`):
-
-```bat
-start "" "%JAVA_HOME%\bin\javaw.exe" -javaagent:"C:\Games\brainout-esp\brainout-esp.jar=config.properties" -cp . Launcher
-```
-
-Но это меняет способ запуска игры и не нужен, если runtime уже пересобран —
-для обычного Play.bat просто добавьте `-javaagent` (см. Способ 1 ниже).
+**Альтернатива** (если хотите пересобрать runtime с `java.instrument`) —
+добавьте его в `$modules` в `tools/build-runtime.ps1` и пересоберите; но это
+меняет файловую структуру игры и требует пересборки репо сервера — отсюда
+Play.esp и был сделан.
 
 ---
 
 ## Как запустить
 
-### Способ 1. Автостарт с игрой через -javaagent (рекомендуется всем)
-Пишем в `Play.cmd` друга, между `java` и `-jar`:
-```
-java --add-modules java.instrument -javaagent:"C:\Games\brainout-esp\brainout-esp.jar=config.properties" -jar brainout.jar
-```
-С этого момента ESP грузится каждый раз при запуске игры — никаких скриптов
-и никаких кнопок. **Без консоли** для самого ESP.
+### Способ 1. Play.esp.bat (рекомендуется всем)
+Скопируйте `Play.esp.bat` + `Play.esp.ps1` в папку с игрой рядом с `Play.bat`,
+запустите один раз обычным `Play.bat` (обновит файлы, сохранит адрес в
+`server-address.txt`), затем — `Play.esp.bat`. Исчезает всплытый диалог
+— ESP грузится при старте игры, без Run.vbs и без ручного инжекта.
 
-> `--add-modules java.instrument` нужен, если игра запущена с ограниченным
-> графом модулей (`--limit-modules` / `--add-modules` без `java.instrument`).
-> Если игра запускается обычным `java -jar ...` — этот флаг не мешает.
-> При ошибке "Module java.instrument not found" (это и есть причина падения
-> ручного инжекта `Run.vbs`, если цель не добавляет этот модуль) — используйте
-> именно этот вариант, с `--add-modules java.instrument`.
-
-> Автообновление игры: если Play.cmd под автообновлением — после апдейта
-> `-javaagent` может быть сброшен. Если ESP пропал после обновления, добавьте
-> `-javaagent` в Play.cmd заново (или используйте Run.vbs).
+> Никаких ручных манипуляций в лаунчере не нужно — `Play.esp.bat` сам
+> запускает `Update-Boot.ps1` и запускает игру с `-javaagent` при каждом запуске.
 
 ### Способ 2. Один клик в уже запущенную игру
 - **Windows:** двойной щелчок по `Run.vbs` (без консоли, с диалогом). Скрипт
@@ -176,17 +166,15 @@ java --add-modules java.instrument -javaagent:"C:\Games\brainout-esp\brainout-es
 > либо используйте Способ 1 (там `-javaagent` не требует `jdk.attach`).
 >
 > Если `Run.vbs` падает с ошибкой `Failed to load agent library: ... Module
-> java.instrument not found` — цель запущена с ограниченным графом модулей
-> (например `--limit-modules` без `java.instrument`). Временно переходите на
-> Способ 1 с `--add-modules java.instrument` в Play.cmd — `-javaagent` в этот
-> момент добавляет модуль в граф модулей.
+> java.instrument not found` — подопытная цель (ваш jlinked-runtime) не имеет
+> `java.instrument` и не может загрузить агент. Используйте Способ 1 — Play.esp.bat.
 
 ### Способ 3. Через консоль
 `Run.bat` — аналогично, но в окне консоли (для отладки).
 
 ### Способ 4. Ручной инжект по PID (для отладки)
 `inject.bat` без аргументов покажет список JVM. `inject.bat <PID>` внедрит
-агент в нужного. Обычный запуск — `Run.vbs`.
+агент в нужного. Обычный запуск — `Play.esp.bat` (рядом с игрой).
 
 ---
 
