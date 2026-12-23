@@ -75,7 +75,19 @@
 ## Как собрать
 
 Нужен **JDK 9+** (а не просто JRE), потому что рантайм-инжект использует
-модуль `jdk.attach`.
+модуль `jdk.attach`. Скрипты сами находят JDK:
+1. через `JAVA_HOME` (если задан);
+2. через `PATH` (если `javac` виден);
+3. через стандартные установки JDK (`C:\Program Files\Java\*`, `Eclipse Adoptium`,
+   `Amazon Corretto`, `OpenJDK`, `Azul`, `BellSoft`, для Linux/macOS — `/usr/lib/jvm`,
+   `/usr/java`, `/opt`, `/usr/local/jdk-*`, `$HOME/.jdks`, `$HOME/.sdkman/...`,
+   `/Library/Java/JavaVirtualMachines/...`).
+
+Если ничего не найдено — попробуйте установить `JAVA_HOME`:
+```
+set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-27   # Windows (пример)
+export JAVA_HOME=/usr/lib/jvm/jdk-27                          # Linux/macOS
+```
 
 **Windows:**
 ```
