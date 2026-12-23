@@ -27,15 +27,31 @@ public class QuickRun
             final String jarPath = jarPath();
 
             VirtualMachine vm = null;
+            long selfPid = -1;
+            try { selfPid = ProcessHandle.current().pid(); } catch (Throwable ignored) { }
+            String selfId = String.valueOf(selfPid);
             try
             {
                 for (VirtualMachineDescriptor d : VirtualMachine.list())
                 {
                     String name = d.displayName() == null ? "" : d.displayName();
-                    if (name.toLowerCase().contains("brainout"))
+                    String low = name.toLowerCase();
+
+                    // skip QuickRun itself — its display name contains "brainout" too
+                    if (selfId.equals(d.id())) continue;
+                    if (low.contains("quickrun")) continue;
+
+                    if (low.contains("brainout"))
                     {
-                        vm = VirtualMachine.attach(d.id());
-                        break;
+                        try
+                        {
+                            vm = VirtualMachine.attach(d.id());
+                            break;
+                        }
+                        catch (Exception ignored)
+                        {
+                            // skip this VM and try the next candidate
+                        }
                     }
                 }
             }
