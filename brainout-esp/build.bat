@@ -1,10 +1,10 @@
 @echo off
-rem Сборка brainout-esp.jar. Нужен JDK 9+ (не JRE!), в PATH должен быть javac.
+rem Build brainout-esp.jar. Requires JDK 9+ (not just JRE!) in PATH.
 setlocal
 cd /d "%~dp0"
 if not exist out mkdir out
 echo Compiling...
-javac --add-modules jdk.attach -d out src\brainout\esp\*.java
+javac --add-modules jdk.attach -encoding UTF-8 -d out src\brainout\esp\*.java
 if errorlevel 1 goto :fail
 echo Packaging...
 (
@@ -15,9 +15,14 @@ echo Can-Redefine-Classes: true
 echo Can-Retransform-Classes: true
 ) > out\manifest.txt
 jar cfm brainout-esp.jar out\manifest.txt -C out .
-copy /Y config.properties brainout-esp.jar.config.properties >nul
 echo Done: brainout-esp.jar
+echo.
+echo You can now run Run.vbs (or Run.bat).
+pause
 goto :eof
 :fail
-echo Build failed.
-exit /b 1
+echo.
+echo BUILD FAILED.
+echo Make sure JDK 9+ is installed and java/javac are on PATH.
+echo.
+pause

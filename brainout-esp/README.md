@@ -117,8 +117,8 @@ java -javaagent:"C:\Games\brainout-esp\brainout-esp.jar" -jar brainout.jar
   список JVM, если игра не запущена.
 - **Linux/macOS:** `./Run.sh`.
 
-Скрипт проверяет, что `brainout-esp.jar` собран (иначе показывает "Сначала
-запусти build.bat").
+Скрипт проверяет, что `brainout-esp.jar` собран — если нет, сам собирает
+его (и лишь потом внедряет агент).
 
 > Если `Run.vbs` не срабатывает с сообщением "module not found: jdk.attach" —
 > поставьте полный JDK (не JRE) и/или поправьте путь к его `java.exe` в скрипте,
