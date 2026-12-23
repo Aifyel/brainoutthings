@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Build brainout-esp.jar (agent + injector) using the JDK on PATH.
-# Requires JDK 9+ (the runtime injector uses the jdk.attach module).
+# Build brainout-esp.jar (agent + one-click launcher). Requires JDK 9+.
 set -e
 
 cd "$(dirname "$0")"
@@ -10,7 +9,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 echo "Compiling..."
-javac --add-modules jdk.attach -d "$OUT" $(find src -name '*.java')
+javac --add-modules jdk.attach -encoding UTF-8 -d "$OUT" $(find src -name '*.java')
 
 echo "Packaging..."
 {
@@ -24,4 +23,4 @@ echo "Packaging..."
 jar cfm brainout-esp.jar "$OUT/manifest.txt" -C "$OUT" .
 
 echo "Done: brainout-esp.jar"
-echo "Keep config.properties next to the jar. See README.md for usage."
+cho "Keep config.properties next to the jar. See README.md for usage."
