@@ -1,7 +1,7 @@
 package brainout.esp;
 
+import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.JWindow;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Color;
@@ -27,7 +27,7 @@ public class EspOverlay
     private final EspConfig cfg;
     private final GameBridge bridge;
 
-    private volatile JWindow window;
+    private volatile JFrame window;
     private volatile OverlayPanel panel;
     private volatile List<PlayerInfo> latest = new ArrayList<>();
 
@@ -41,7 +41,7 @@ public class EspOverlay
     {
         SwingUtilities.invokeLater(() ->
         {
-            window = new JWindow();
+            window = new JFrame();
             try { window.setType(Window.Type.POPUP); } catch (Throwable ignored) { }
             window.setAlwaysOnTop(true);
             window.setFocusableWindowState(false); // never steals input from the game
@@ -258,10 +258,10 @@ public class EspOverlay
                 t = (d - min) / (max - min);
                 t = Math.max(0.0, Math.min(1.0, t));
             }
-            int r = Math.round(cfg.distanceColorNear.getRed()   * (1 - t) + cfg.distanceColorFar.getRed()   * t);
-            int g = Math.round(cfg.distanceColorNear.getGreen() * (1 - t) + cfg.distanceColorFar.getGreen() * t);
-            int b = Math.round(cfg.distanceColorNear.getBlue()  * (1 - t) + cfg.distanceColorFar.getBlue()  * t);
-            int a = Math.round(cfg.distanceColorNear.getAlpha() * (1 - t) + cfg.distanceColorFar.getAlpha() * t);
+            int r = (int) Math.round(cfg.distanceColorNear.getRed()   * (1 - t) + cfg.distanceColorFar.getRed()   * t);
+            int g = (int) Math.round(cfg.distanceColorNear.getGreen() * (1 - t) + cfg.distanceColorFar.getGreen() * t);
+            int b = (int) Math.round(cfg.distanceColorNear.getBlue()  * (1 - t) + cfg.distanceColorFar.getBlue()  * t);
+            int a = (int) Math.round(cfg.distanceColorNear.getAlpha() * (1 - t) + cfg.distanceColorFar.getAlpha() * t);
             return new Color(r, g, b, a);
         }
 
