@@ -102,7 +102,17 @@ public class QuickRun
         }
         catch (Exception e)
         {
-            show("Ошибка внедрения:\n" + e.getMessage(), JOptionPane.ERROR_MESSAGE);
+            String hint = "";
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+            if (msg.contains("java.instrument") || msg.contains("Module"))
+            {
+                hint = "\n\nПричина: целевая JVM не имеет модуля java.instrument " +
+                       "в разрешённом графе (ограниченный --limit-modules или без него).\n" +
+                       "Решение: запускайте игру через Способ 1 — -javaagent в Play.cmd:\n" +
+                       "  java --add-modules java.instrument -javaagent:\"<jar>=config.properties\" -jar brainout.jar\n" +
+                       "или запустите её без --limit-modules/--add-modules с перечнем модулей.";
+            }
+            show("Ошибка внедрения:\n" + msg + hint, JOptionPane.ERROR_MESSAGE);
         }
     }
 

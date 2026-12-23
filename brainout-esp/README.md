@@ -107,17 +107,17 @@ bash build.sh
 ### Способ 1. Автостарт с игрой через -javaagent (рекомендуется всем)
 Пишем в `Play.cmd` друга, между `java` и `-jar`:
 ```
-java -javaagent:"C:\Games\brainout-esp\brainout-esp.jar" -jar brainout.jar
+java --add-modules java.instrument -javaagent:"C:\Games\brainout-esp\brainout-esp.jar=config.properties" -jar brainout.jar
 ```
-Добавить конфиг: `-javaagent:"...\brainout-esp.jar=config.properties"`.
 С этого момента ESP грузится каждый раз при запуске игры — никаких скриптов
 и никаких кнопок. **Без консоли** для самого ESP.
 
-> Если при запуске игры в `Play.cmd` идёт `java -jar brainout.jar` — вставьте
-> `-javaagent` ровно перед `-jar`. При ошибке "module not found: jdk.attach"
-> (у вас только JRE) — агент всё равно работает: `-javaagent` не требует
-> `jdk.attach`. Но честно предупреждаем, что для ручного инжекта (`Run.vbs`)
-> всё-таки нужен полный JDK.
+> `--add-modules java.instrument` нужен, если игра запущена с ограниченным
+> графом модулей (`--limit-modules` / `--add-modules` без `java.instrument`).
+> Если игра запускается обычным `java -jar ...` — этот флаг не мешает.
+> При ошибке "Module java.instrument not found" (это и есть причина падения
+> ручного инжекта `Run.vbs`, если цель не добавляет этот модуль) — используйте
+> именно этот вариант, с `--add-modules java.instrument`.
 
 > Автообновление игры: если Play.cmd под автообновлением — после апдейта
 > `-javaagent` может быть сброшен. Если ESP пропал после обновления, добавьте
@@ -135,6 +135,12 @@ java -javaagent:"C:\Games\brainout-esp\brainout-esp.jar" -jar brainout.jar
 > Если `Run.vbs` не срабатывает с сообщением "module not found: jdk.attach" —
 > поставьте полный JDK (не JRE) и/или поправьте путь к его `java.exe` в скрипте,
 > либо используйте Способ 1 (там `-javaagent` не требует `jdk.attach`).
+>
+> Если `Run.vbs` падает с ошибкой `Failed to load agent library: ... Module
+> java.instrument not found` — цель запущена с ограниченным графом модулей
+> (например `--limit-modules` без `java.instrument`). Временно переходите на
+> Способ 1 с `--add-modules java.instrument` в Play.cmd — `-javaagent` в этот
+> момент добавляет модуль в граф модулей.
 
 ### Способ 3. Через консоль
 `Run.bat` — аналогично, но в окне консоли (для отладки).
