@@ -1,0 +1,6 @@
+# build artifacts
+out/
+brainout-esp.jar
+
+# local logs
+*.log
