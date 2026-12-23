@@ -1,9 +1,8 @@
 package brainout.esp;
 
 /**
- * Java agent entry points. Works both as:
- *   -javaagent:brainout-esp.jar[=path/to/config.properties]   (premain, add to launch)
- *   - attached at runtime via the Injector (agentmain)
+ * Java agent entry point. Loaded via:
+ *   -javaagent:brainout-esp.jar[=path/to/config.properties]
  *
  * On load it spins up the overlay on a daemon thread. The overlay reads the
  * game's live state through reflection, so no game classes are needed at
