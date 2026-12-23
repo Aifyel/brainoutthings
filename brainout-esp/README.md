@@ -102,6 +102,45 @@ bash build.sh
 
 ---
 
+## ⚠️ jlinked-runtime игры (важно)
+
+Ваш `Play.bat` запускает игру через `runtime\bin\javaw.exe` — оттуда берётся
+**jlinked-runtime**, собираемый в репо сервера (`tools/build-runtime.ps1`). В нём
+**нет модуля `java.instrument`**, поэтому:
+
+- `Run.vbs` / `Run.bat` / `QuickRun` падает с `Failed to load agent library:
+  Module java.instrument not found` (`jdk.attach` не может загрузить агент), и;
+- `-javaagent` тоже падает с тем же модулем, т.к. модуль отсутствует в runtime.
+
+**Решение — пересобрать runtime с `java.instrument`.** Откройте
+`tools/build-runtime.ps1` (в репо сервера) и добавьте `java.instrument` в список
+`$modules`:
+
+```powershell
+$modules = 'java.base,java.desktop,java.logging,java.naming,java.prefs,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.httpserver,jdk.zipfs,java.instrument'
+```
+
+Затем пересоберите:
+
+```powershell
+powershell -File tools\build-runtime.ps1 -Jdk "C:\Program Files\Eclipse Adoptium\jdk-27"
+```
+
+(укажите свой полный JDK 9+; `runtime/` пересоздаётся заново). После этого
+`Run.vbs` и/или `-javaagent` начнут работать — модуль появится в runtime.
+
+**Альтернатива без пересборки runtime** — запускать игру через javaw из ПОЛНОГО
+JDK (а не `runtime\bin\javaw.exe`):
+
+```bat
+start "" "%JAVA_HOME%\bin\javaw.exe" -javaagent:"C:\Games\brainout-esp\brainout-esp.jar=config.properties" -cp . Launcher
+```
+
+Но это меняет способ запуска игры и не нужен, если runtime уже пересобран —
+для обычного Play.bat просто добавьте `-javaagent` (см. Способ 1 ниже).
+
+---
+
 ## Как запустить
 
 ### Способ 1. Автостарт с игрой через -javaagent (рекомендуется всем)
