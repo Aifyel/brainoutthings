@@ -59,12 +59,21 @@ public class EspOverlay
             // repaint loop: pull fresh state, then redraw
             new Timer(delay, e ->
             {
-                try { latest = bridge.getPlayers(); } catch (Throwable t) { /* keep last frame */ }
-                if (window != null) window.repaint();
+                try
+                {
+                    try { latest = bridge.getPlayers(); } catch (Throwable t) { /* keep last frame */ }
+                    if (window != null)
+                    {
+                        try { window.repaint(); } catch (Throwable t) { /* keep last frame */ }
+                    }
+                }
+                catch (Throwable ignored) { /* keep the loop alive */ }
             }).start();
 
             // keep the overlay glued to the game window if it moves/resizes
-            new Timer(1000, e -> applyBounds()).start();
+            new Timer(1000, e -> {
+                try { applyBounds(); } catch (Throwable ignored) { }
+            }).start();
         });
     }
 
@@ -87,6 +96,15 @@ public class EspOverlay
         protected void paintComponent(Graphics g)
         {
             super.paintComponent(g);
+            try
+            {
+                paint(g);
+            }
+            catch (Throwable ignored) { }
+        }
+
+        private void paint(Graphics g)
+        {
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);

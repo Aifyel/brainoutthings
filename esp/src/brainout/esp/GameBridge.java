@@ -24,6 +24,7 @@ public class GameBridge
 {
     private final EspConfig cfg;
     private PrintWriter diag;
+    private final String logFilePath;
 
     // cached classes
     private Class<?> cBrainOutClient;
@@ -48,15 +49,21 @@ public class GameBridge
 
     public GameBridge(EspConfig cfg)
     {
+        this(cfg, null);
+    }
+
+    public GameBridge(EspConfig cfg, String logFilePath)
+    {
         this.cfg = cfg;
+        this.logFilePath = logFilePath;
     }
 
     public void init()
     {
-        if (cfg.diagnostic)
-        {
-            try { diag = new PrintWriter("esp-debug.log"); } catch (Exception ignored) { }
-        }
+        // always log to a file next to the config so failures are visible
+        String diagPath = logFilePath != null ? logFilePath : "esp-debug.log";
+        try { diag = new PrintWriter(new java.io.FileWriter(diagPath)); } catch (Exception ignored) { }
+
         log("GameBridge.init()");
 
         cBrainOutClient = Reflect.classForName("com.desertkun.brainout.BrainOutClient");
@@ -81,6 +88,15 @@ public class GameBridge
 
         initialised = cMap != null && cPlayerData != null;
         log("initialised=" + initialised);
+        log("summary: BOC=" + (cBrainOutClient != null ? "OK" : "MISS")
+            + " CC=" + (cClientController != null ? "OK" : "MISS")
+            + " Map=" + (cMap != null ? "OK" : "MISS")
+            + " ClientMap=" + (cClientMap != null ? "OK" : "MISS")
+            + " PlayerData=" + (cPlayerData != null ? "OK" : "MISS")
+            + " PComponent=" + (cClientPlayerComponent != null ? "OK" : "MISS")
+            + " RemoteClient=" + (cRemoteClient != null ? "OK" : "MISS")
+            + " Display=" + (cDisplay != null ? "OK" : "MISS")
+            + " ItemData=" + (cItemData != null ? "OK" : "MISS"));
         flush();
     }
 
