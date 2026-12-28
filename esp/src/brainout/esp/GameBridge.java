@@ -88,6 +88,9 @@ public class GameBridge
 
         initialised = cMap != null && cPlayerData != null;
         log("initialised=" + initialised);
+        log("mines: enabled=" + cfg.minesEnabled
+            + " keywords=" + (cfg.mineKeywords == null ? "" : cfg.mineKeywords.trim())
+            + " classFilter=" + (cfg.mineClassName == null || cfg.mineClassName.trim().isEmpty() ? "(any)" : cfg.mineClassName.trim()));
         log("summary: BOC=" + (cBrainOutClient != null ? "OK" : "MISS")
             + " CC=" + (cClientController != null ? "OK" : "MISS")
             + " Map=" + (cMap != null ? "OK" : "MISS")
@@ -146,11 +149,12 @@ public class GameBridge
 
     private Object getActiveMap()
     {
-        if (cMap == null || cClientMap == null) return null;
-        // Map.GetDefault(ClientMap.class)
-        Object m = Reflect.callStatic(cMap, "GetDefault", new Class[]{Class.class}, cClientMap);
+        if (cMap == null) return null;
+        // Map.GetDefault() — no-arg (v1.1+) preferred
+        Object m = Reflect.callStatic(cMap, "GetDefault", new Class[0]);
+        if (m == null && cClientMap != null)
+            m = Reflect.callStatic(cMap, "GetDefault", new Class[]{Class.class}, cClientMap);
         if (m == null) m = Reflect.callStatic(cMap, "GetFirst", new Class[0]);
-        if (m == null) m = Reflect.callStatic(cMap, "GetDefault", new Class[]{Class.class}, cMap);
         return m;
     }
 
@@ -381,8 +385,10 @@ public class GameBridge
             if (low.contains(kw)) return true;
         }
 
-        // content-based fallback: getContent().getID() / getTitle()
+        // content-based fallback: getCreator().getID() / getTitle()
+        // (ComponentObject.getContent() is the same object on data classes)
         Object content = Reflect.call(active, "getContent", new Class[0]);
+        if (content == null) content = Reflect.call(active, "getCreator", new Class[0]);
         if (content != null)
         {
             String id = (String) Reflect.call(content, "getID", new Class[0]);
@@ -393,6 +399,15 @@ public class GameBridge
             {
                 if (!kw.isEmpty() && hay.contains(kw)) return true;
             }
+        }
+
+        // active-level fallback: editor title / name id (e.g. placed mine with a nick)
+        String title = (String) Reflect.call(active, "getEditorTitle", new Class[0]);
+        String nameId = (String) Reflect.call(active, "getNameId", new Class[0]);
+        String hay = ((title == null ? "" : title) + " " + (nameId == null ? "" : nameId)).toLowerCase();
+        for (String kw : keywords)
+        {
+            if (!kw.isEmpty() && hay.contains(kw)) return true;
         }
 
         // tag fallback
