@@ -63,7 +63,7 @@ public class EspConfig
     public int minesSquareSize = 16;
     public Color minesColor = new Color(50, 255, 80);
     /** comma-separated keywords matched against class name / content title / tag */
-    public String mineKeywords = "клеймор,мина,mine";
+    public String mineKeywords = "клеймор,мина,mine,claymore";
     /** optional exact class name (simple name) — if set, only that class is marked */
     public String mineClassName = "";
 
@@ -182,8 +182,8 @@ public class EspConfig
             "minesSquareSize=16\n" +
             "minesColor=50,255,80\n" +
             "# ключевые слова для поиска мин (по имени класса и названию контента)\n" +
-            "mineKeywords=клеймор,мина,mine\n" +
-            "# опционально: точный простой класс мин (например KirmorActive) — если задан, матч только по этому\n" +
+            "mineKeywords=клеймор,мина,mine,claymore\n" +
+            "# опционально: точный простой класс мин (например ThrowableActiveData) — если задан, матч только по этому\n" +
             "mineClassName=\n" +
             "# зомби — просто зелёные квадраты (как у клейморов), без подписей и линий\n" +
             "zombieGreenSquares=true\n" +
